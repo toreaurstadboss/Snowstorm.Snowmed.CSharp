@@ -9,3 +9,5 @@ public sealed record ConceptResponse(string Name, string ConceptId);
 /// Represents a concept description and its SNOMED CT identifier.
 /// </summary>
 public sealed record ConceptDescriptionResponse(string Term, string DescriptionId, string Type, string ConceptId);
+
+public sealed record ConceptComponentResponse(string Name, string ConceptId);

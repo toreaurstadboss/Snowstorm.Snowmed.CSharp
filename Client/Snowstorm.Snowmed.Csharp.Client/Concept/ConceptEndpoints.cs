@@ -31,7 +31,7 @@ public static class ConceptEndpoints
                 {
                     return await endpointUtil.GetListAsync(
                         term,
-                        (searchTerm, token) => ConceptEndpointsHelper.SearchConceptsAsync(
+                        (searchTerm, token) => ConceptEndpointsImplementation.SearchConceptsAsync(
                             snowstormClient,
                             branch,
                             searchTerm,
@@ -50,7 +50,7 @@ public static class ConceptEndpoints
                     ISnowstormClient snowstormClient,
                     CancellationToken cancellationToken) =>
                 {
-                    var concept = await ConceptEndpointsHelper.GetConceptByIdAsync(
+                    var concept = await ConceptEndpointsImplementation.GetConceptByIdAsync(
                         snowstormClient,
                         branch,
                         conceptId,
@@ -72,15 +72,56 @@ public static class ConceptEndpoints
             {
                 var concepts = await endpointUtil.GetListAsync(
                     conceptId,
-                    (searchTerm, token) => ConceptEndpointsHelper.SearchConceptDescriptionsAsync(
+                    (searchTerm, token) => ConceptEndpointsImplementation.SearchConceptDescriptionsAsync(
                         snowstormClient,
                         branch,
                         searchTerm,
                         token),
                     cancellationToken);
                 return concepts;
-            }
-        );
+            });
+
+        app.MapGet(
+            "/api/concepts/{conceptId}/descendants",
+            [EndpointName("GetConceptDescendantsById")]
+            [EndpointSummary("Get conceptdescendants by identifier")]
+            async Task<Results<Ok<IReadOnlyList<ConceptResponse>>, BadRequest<string>>> (string conceptId,
+            ISnowstormClient snowstormClient,
+            IEndpointUtil endpointUtil,
+            CancellationToken cancellationToken) =>
+            {
+                var descendants = await endpointUtil.GetListAsync(
+                    conceptId,
+                    (searchTerm, token) => ConceptEndpointsImplementation.SearchConceptDescendantsAsync(
+                        snowstormClient,
+                        branch,
+                        searchTerm,
+                        token),
+                    cancellationToken);
+
+                return descendants;
+            })
+
+           app.MapGet(
+            "/api/concepts/{conceptId}/ancestors",
+            [EndpointName("GetConceptAncestorsById")]
+            [EndpointSummary("Get conceptancestors by identifier")]
+            async Task<Results<Ok<IReadOnlyList<ConceptResponse>>, BadRequest<string>>> (string conceptId,
+            ISnowstormClient snowstormClient,
+            IEndpointUtil endpointUtil,
+            CancellationToken cancellationToken) =>
+            {
+                var ancestors = await endpointUtil.GetListAsync(
+                    conceptId,
+                    (searchTerm, token) => ConceptEndpointsImplementation.SearchConceptAncestorsAsync(
+                        snowstormClient,
+                        branch,
+                        searchTerm,
+                        token),
+                    cancellationToken);
+
+                return ancestors;
+            });
 
         return app;
     }

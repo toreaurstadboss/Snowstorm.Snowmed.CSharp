@@ -59,6 +59,12 @@ public sealed class ConceptEndpointsTests
     }
 
     [Test]
+    public async Task GetConceptDescendants_ReturnsMatchingDescendants()
+    {
+        
+    }
+
+    [Test]
     [TestCase("Diabetes")]
     public async Task SearchConcepts_ReturnsResultContainingMatchingNameAndIdentifier(string term)
     {
