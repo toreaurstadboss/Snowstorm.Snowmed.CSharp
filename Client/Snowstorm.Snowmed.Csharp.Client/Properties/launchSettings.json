@@ -1,5 +1,15 @@
 {
   "profiles": {
+    "https": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "https://localhost:7130/swagger/index.html",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "dotnetRunMessages": true,
+      "applicationUrl": "https://localhost:7130;http://localhost:5193"
+    },
     "http": {
       "commandName": "Project",
       "environmentVariables": {
@@ -7,15 +17,6 @@
       },
       "dotnetRunMessages": true,
       "applicationUrl": "http://localhost:5193"
-    },
-    "https": {
-      "commandName": "Project",
-      "launchUrl": "https://localhost:7130/swagger",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "dotnetRunMessages": true,
-      "applicationUrl": "https://localhost:7130;http://localhost:5193"
     }
   },
   "$schema": "https://json.schemastore.org/launchsettings.json"

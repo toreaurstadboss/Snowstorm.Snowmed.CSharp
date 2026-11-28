@@ -12,7 +12,6 @@ namespace Snowstorm.Snowmed.Csharp.Client
             builder.Services.AddScoped<IEndpointUtil, EndpointUtil>();
 
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApiDocument();
             builder.Services.AddOpenApi();
             builder.Services.AddEndpointsApiExplorer();
 
