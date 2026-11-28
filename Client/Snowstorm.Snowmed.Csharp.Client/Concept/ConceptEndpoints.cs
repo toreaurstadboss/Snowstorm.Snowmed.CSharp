@@ -84,8 +84,8 @@ public static class ConceptEndpoints
         app.MapGet(
             "/api/concepts/{conceptId}/descendants",
             [EndpointName("GetConceptDescendantsById")]
-            [EndpointSummary("Get conceptdescendants by identifier")]
-            async Task<Results<Ok<IReadOnlyList<ConceptResponse>>, BadRequest<string>>> (string conceptId,
+        [EndpointSummary("Get conceptdescendants by identifier")]
+        async Task<Results<Ok<IReadOnlyList<ConceptResponse>>, BadRequest<string>>> (string conceptId,
             ISnowstormClient snowstormClient,
             IEndpointUtil endpointUtil,
             CancellationToken cancellationToken) =>
@@ -100,7 +100,7 @@ public static class ConceptEndpoints
                     cancellationToken);
 
                 return descendants;
-            })
+            });
 
            app.MapGet(
             "/api/concepts/{conceptId}/ancestors",
