@@ -6,6 +6,24 @@ generated C# client.
 For details on the generated client for this API and how to regenerate it with
 NSwag, see the [API client README](./Client/Snowstorm.Snowmed.Csharp.ApiClient/README.md).
 
+## Screenshots from the Blazor App 
+
+The Blazor App is using the Minimal API connecting to the Snowmed CT terminology server. The Minimal API is using the generated C# client to connect to the Snowstorm server. The Blazor App is using the Minimal API to get the data from the Snowstorm server.
+The Minimal API is included in this server.
+
+The Snowstorm server is running on port 8080 and the Minimal API is running on port 7130. The Blazor App is running on port 7139.
+This solution provides YAML file to run the Snowstorm server via Docker. The Minimal API and Blazor App are running on the local machine.
+Also the Snowstorm server can be run on any other machine and the Minimal API and Blazor App can be configured to connect to that server by changing the `client-settings.json` file in the Blazor App.
+
+The Snowstorm server will be set up to also run on the Local machine in the default setup of the YAML file in the Server folder.
+
+![Blazor App Screenshot](./Client/Snowstorm.Snowmed.Csharp.Client/Screenshots/image1.png)
+![Blazor App Screenshot](./Client/Snowstorm.Snowmed.Csharp.Client/Screenshots/image2.png)
+![Blazor App Screenshot](./Client/Snowstorm.Snowmed.Csharp.Client/Screenshots/image3.png)
+![Blazor App Screenshot](./Client/Snowstorm.Snowmed.Csharp.Client/Screenshots/image4.png)
+![Blazor App Screenshot](./Client/Snowstorm.Snowmed.Csharp.Client/Screenshots/image5.png)
+![Blazor App Screenshot](./Client/Snowstorm.Snowmed.Csharp.Client/Screenshots/image6.png)
+
 ## Requirements
 
 - .NET SDK 10
