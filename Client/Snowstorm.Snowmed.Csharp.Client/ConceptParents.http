@@ -1,0 +1,3 @@
+### Get the direct parents of appendectomy
+GET https://localhost:7130/api/concepts/80146002/parents
+Accept: application/json

@@ -95,6 +95,21 @@ internal static class ConceptEndpointsImplementation
         return descendants.Items.Select(MapConcept).OrderBy(c => c.Name).ToArray();
     }
 
+    internal static async Task<IReadOnlyList<ConceptResponse>> SearchConceptParentsAsync(
+        ISnowstormClient snowstormClient,
+        string branch,
+        string conceptId,
+        CancellationToken cancellationToken)
+    {
+        var parents = await snowstormClient.FindConceptParentsAsync(
+            branch, conceptId, form: null, includeDescendantCount: null, accept_Language: "en", cancellationToken);
+
+        return parents
+            .Select(parent => new ConceptResponse(parent.Pt.Term, parent.ConceptId))
+            .OrderBy(parent => parent.Name)
+            .ToArray();
+    }
+
     internal static async Task<IReadOnlyList<ConceptResponse>> SearchConceptAncestorsAsync(
       ISnowstormClient snowstormClient,
       string branch,

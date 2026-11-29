@@ -19,6 +19,27 @@ public static class ConceptEndpoints
 
         //GET: Search concepts by name : /api/concepts
         app.MapGet(
+         "/api/concepts/{conceptId}/parents",
+         [EndpointName("GetConceptParentsById")]
+         [EndpointSummary("Get direct parents of a concept")]
+         [EndpointDescription("Returns the direct parents of a SNOMED CT concept.")]
+         async Task<Results<Ok<IReadOnlyList<ConceptResponse>>, BadRequest<string>>> (
+             [Description("The SNOMED CT concept identifier.")] string conceptId,
+             ISnowstormClient snowstormClient,
+             IEndpointUtil endpointUtil,
+             CancellationToken cancellationToken) =>
+         {
+             return await endpointUtil.GetListAsync(
+                 conceptId,
+                 (searchTerm, token) => ConceptEndpointsImplementation.SearchConceptParentsAsync(
+                     snowstormClient,
+                     branch,
+                     searchTerm,
+                     token),
+                 cancellationToken);
+         });
+
+        app.MapGet(
                 "/api/concepts",
                 [EndpointName("SearchConcepts")]
                 [EndpointSummary("Search concepts by name")]

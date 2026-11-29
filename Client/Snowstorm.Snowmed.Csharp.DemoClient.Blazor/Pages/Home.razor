@@ -79,7 +79,7 @@
         </button>
     </div>
 
-    <section id="results-panel" class="card results-card border-0 shadow-sm" role="tabpanel"
+    <section id="results-panel" class="card results-card border-0 shadow-sm @(_showDetails ? "d-none" : "")" role="tabpanel"
              aria-labelledby="results-tab" hidden="@_showDetails">
         <div class="card-body p-0">
             <div class="d-flex align-items-center justify-content-between gap-3 p-4 border-bottom">
@@ -150,7 +150,7 @@
         </div>
     </section>
 
-    <section id="details-panel" class="card results-card border-0 shadow-sm" role="tabpanel"
+    <section id="details-panel" class="card results-card border-0 shadow-sm @(!_showDetails ? "d-none" : "")" role="tabpanel"
              aria-labelledby="details-tab" hidden="@(!_showDetails)">
         <div class="card-body p-4">
             <div class="d-flex align-items-center gap-3 mb-4">
@@ -175,6 +175,15 @@
                         <dt class="col-sm-3">Concept term</dt>
                         <dd class="col-sm-9">@_selectedConcept.ConceptTerm</dd>
                     </dl>
+
+                    <h3 class="h6 fw-bold">Ancestor context</h3>
+                    <p class="small text-body-secondary">Expand a concept to see its direct parents.</p>
+                    <ul class="list-unstyled mb-4">
+                        <AncestorNode @key="_selectedConcept.ConceptId"
+                                      Concept="_selectedConcept"
+                                      InitiallyExpanded="true"
+                                      OnSelect="SearchAncestorAsync" />
+                    </ul>
 
                    <div class="mb-5"></div>
 
@@ -228,6 +237,10 @@
                             <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
                             Loading descendan terms...
                         </p>
+                    }
+                    else if (_descendantError is not null)
+                    {
+                        <div class="alert alert-danger mb-0" role="alert">@_descendantError</div>
                     }
                     else if (_descendants?.Any() != true)
                     {

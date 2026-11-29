@@ -18,6 +18,7 @@ public partial class Home
     private bool _isLoadingDescriptions;
     private bool _isLoadingDescendants;
     private string? _descriptionError;
+    private string? _descendantError;
     private int _descriptionRequestVersion;
     private ElementReference _resultsTab;
     private ElementReference _detailsTab;
@@ -25,6 +26,21 @@ public partial class Home
     private void ShowResults() => _showDetails = false;
 
     private void ShowDetails() => _showDetails = true;
+
+    private async Task SearchAncestorAsync(HomeModel.HomeResponseModel concept)
+    {
+        if (_isSearching || string.IsNullOrWhiteSpace(concept.ConceptId))
+        {
+            return;
+        }
+
+        Model.SearchKey = concept.ConceptId;
+        await SearchSnomed();
+        if (_hasSearched && Model.SearchResults.Count == 1)
+        {
+            await SelectConceptAsync(Model.SearchResults[0]);
+        }
+    }
 
     private async Task HandleTabKeyDown(KeyboardEventArgs args)
     {
@@ -53,7 +69,9 @@ public partial class Home
         _selectedConcept = concept;
         _showDetails = true;
         _descriptions = [];
+        _descendants = [];
         _descriptionError = null;
+        _descendantError = null;
         _isLoadingDescriptions = false;
         _isLoadingDescendants = false;
 
@@ -97,16 +115,42 @@ public partial class Home
             }
         }
 
-        _isLoadingDescendants = true;
+        if (requestVersion != _descriptionRequestVersion)
+        {
+            return;
+        }
 
+        _isLoadingDescendants = true;
         try
         {
-            _descendants = await SnowstormApiClient.GetConceptDescendantsByIdAsync(concept.ConceptId);
-
+            var descendants = await SnowstormApiClient.GetConceptDescendantsByIdAsync(concept.ConceptId);
+            if (requestVersion == _descriptionRequestVersion)
+            {
+                _descendants = descendants;
+            }
+        }
+        catch (ApiException exception)
+        {
+            Logger.LogWarning(exception, "Could not load descendants for concept {ConceptId}", concept.ConceptId);
+            if (requestVersion == _descriptionRequestVersion)
+            {
+                _descendantError = "Could not load descendants. Check that the API and Snowstorm server are running.";
+            }
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogWarning(exception, "Could not reach the API for concept {ConceptId}", concept.ConceptId);
+            if (requestVersion == _descriptionRequestVersion)
+            {
+                _descendantError = "Could not load descendants. Check that the API and Snowstorm server are running.";
+            }
         }
         finally
         {
-            _isLoadingDescendants = false;
+            if (requestVersion == _descriptionRequestVersion)
+            {
+                _isLoadingDescendants = false;
+            }
         }
 
     }
@@ -124,8 +168,11 @@ public partial class Home
         _showDetails = false;
         _selectedConcept = null;
         _descriptions = [];
+        _descendants = [];
         _descriptionError = null;
+        _descendantError = null;
         _isLoadingDescriptions = false;
+        _isLoadingDescendants = false;
         _descriptionRequestVersion++;
         try
         {

@@ -1,0 +1,54 @@
+@using Snowstorm.Snowmed.Csharp.DemoClient.Blazor.Models
+@implements IDisposable
+@inject SnowstormApiClient SnowstormApiClient
+@inject ILogger<AncestorNode> Logger
+
+<li class="py-1">
+    <div class="d-flex align-items-baseline gap-2">
+        @if (_parents is null || _parents.Count > 0)
+        {
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    aria-expanded="@_expanded"
+                    aria-label="@(_expanded ? $"Collapse parents of {Concept.ConceptTerm}" : $"Expand parents of {Concept.ConceptTerm}")"
+                    @onclick="ToggleAsync">
+                <i class="fa-solid @(_expanded ? "fa-minus" : "fa-plus")" aria-hidden="true"></i>
+            </button>
+        }
+        <button type="button" class="btn btn-link p-0 text-start" @onclick="() => OnSelect.InvokeAsync(Concept)">
+            @Concept.ConceptTerm
+        </button>
+        <small class="text-body-secondary">@Concept.ConceptId</small>
+    </div>
+    @if (_expanded)
+    {
+        @if (_loading)
+        {
+            <p class="small text-body-secondary ms-4 mb-0" role="status">Loading parents...</p>
+        }
+        else if (_error is not null)
+        {
+            <div class="ms-4 mt-2">
+                <p class="text-danger mb-1" role="alert">@_error</p>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="LoadParentsAsync">Retry</button>
+            </div>
+        }
+        else if (_parents is { Count: 0 })
+        {
+            <p class="small text-body-secondary ms-4 mb-0">No direct parents.</p>
+        }
+        else if (_parents is not null)
+        {
+            <ul class="list-unstyled border-start ms-3 ps-3">
+                @foreach (var parent in _parents)
+                {
+                    <AncestorNode @key="parent.ConceptId"
+                                  Concept="@(new HomeModel.HomeResponseModel { ConceptId = parent.ConceptId, ConceptTerm = parent.Name })"
+                                  OnSelect="OnSelect" />
+                }
+            </ul>
+        }
+    }
+</li>
+
+
