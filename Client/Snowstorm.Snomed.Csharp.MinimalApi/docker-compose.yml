@@ -1,0 +1,9 @@
+services:
+  api:
+    container_name: snowstorm-minimal-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "51870:80"
+    restart: unless-stopped

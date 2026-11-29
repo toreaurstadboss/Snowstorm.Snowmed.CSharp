@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../Snowstorm.Snomed.Csharp.ApiClient/Snowstorm.Snomed.Csharp.ApiClient.csproj" />
+  <Project Path="../Snowstorm.Snomed.Csharp.DemoClient.Blazor/Snowstorm.Snomed.Csharp.DemoClient.Blazor.csproj" />
+  <Project Path="../Snowstorm.Snomed.Csharp.MinimalApi.Tests/Snowstorm.Snomed.Csharp.MinimalApi.Tests.csproj" />
+  <Project Path="Snowstorm.Snomed.Csharp.MinimalApi.csproj" />
+</Solution>

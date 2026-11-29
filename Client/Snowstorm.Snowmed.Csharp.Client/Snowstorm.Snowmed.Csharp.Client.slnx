@@ -1,6 +1,0 @@
-<Solution>
-  <Project Path="../Snowstorm.Snowmed.Csharp.DemoClient.Blazor/Snowstorm.Snowmed.Csharp.DemoClient.Blazor.csproj" />
-  <Project Path="Snowstorm.Snowmed.Csharp.Client.csproj" />
-  <Project Path="../Snowstorm.Snowmed.Csharp.Client.Tests/Snowstorm.Snowmed.Csharp.Client.Tests.csproj" />
-  <Project Path="../Snowstorm.Snowmed.Csharp.ApiClient/Snowstorm.Snowmed.Csharp.ApiClient.csproj" />
-</Solution>
