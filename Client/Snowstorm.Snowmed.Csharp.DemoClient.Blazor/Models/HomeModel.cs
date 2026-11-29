@@ -6,7 +6,7 @@
 
         public List<HomeResponseModel> SearchResults { get; set; } = new();
 
-        public string SearchKey { get; set; }
+        public string SearchKey { get; set; } = string.Empty;
 
         public class HomeResponseModel
         {
