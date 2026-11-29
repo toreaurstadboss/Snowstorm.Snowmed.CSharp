@@ -54,7 +54,33 @@
         </div>
     </section>
 
-    <section class="card results-card border-0 shadow-sm" aria-labelledby="results-heading">
+    <div class="nav nav-tabs" role="tablist" aria-label="Concept views" @onkeydown="HandleTabKeyDown">
+        <button @ref="_resultsTab"
+                id="results-tab"
+                class="nav-link @(!_showDetails ? "active" : "")"
+                type="button"
+                role="tab"
+                aria-controls="results-panel"
+                aria-selected="@(!_showDetails ? "true" : "false")"
+                tabindex="@(_showDetails ? -1 : 0)"
+                @onclick="ShowResults">
+            <i class="fa-solid fa-list me-2" aria-hidden="true"></i>Results
+        </button>
+        <button @ref="_detailsTab"
+                id="details-tab"
+                class="nav-link @(_showDetails ? "active" : "")"
+                type="button"
+                role="tab"
+                aria-controls="details-panel"
+                aria-selected="@(_showDetails ? "true" : "false")"
+                tabindex="@(_showDetails ? 0 : -1)"
+                @onclick="ShowDetails">
+            <i class="fa-solid fa-circle-info me-2" aria-hidden="true"></i>Concept details
+        </button>
+    </div>
+
+    <section id="results-panel" class="card results-card border-0 shadow-sm" role="tabpanel"
+             aria-labelledby="results-tab" hidden="@_showDetails">
         <div class="card-body p-0">
             <div class="d-flex align-items-center justify-content-between gap-3 p-4 border-bottom">
                 <div class="d-flex align-items-center gap-3">
@@ -91,7 +117,12 @@
                                 {
                                     <tr>
                                         <td class="text-nowrap fw-semibold">@result.ConceptId</td>
-                                        <td>@result.ConceptTerm</td>
+                                        <td>
+                                            <button type="button"
+                                                    class="btn btn-link p-0 text-start"
+                                                    disabled="@_isSearching"
+                                                    @onclick="() => SelectConceptAsync(result)">@result.ConceptTerm</button>
+                                        </td>
                                     </tr>
                                 }
                             </tbody>
@@ -112,6 +143,76 @@
                             <p class="small mb-0">Your search results will appear here.</p>
                         }
                     </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section id="details-panel" class="card results-card border-0 shadow-sm" role="tabpanel"
+             aria-labelledby="details-tab" hidden="@(!_showDetails)">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="icon-tile icon-tile-secondary" aria-hidden="true">
+                    <i class="fa-solid fa-circle-info"></i>
+                </span>
+                <div>
+                    <h2 class="h5 fw-bold mb-1">Concept details</h2>
+                    <p class="text-body-secondary small mb-0">Concept information and descriptions</p>
+                </div>
+            </div>
+            <div aria-live="polite">
+                @if (_selectedConcept is null)
+                {
+                    <p class="text-body-secondary mb-0">Select a concept term from the results to see its details.</p>
+                }
+                else
+                {
+                    <dl class="row mb-4">
+                        <dt class="col-sm-3">Concept ID</dt>
+                        <dd class="col-sm-9">@_selectedConcept.ConceptId</dd>
+                        <dt class="col-sm-3">Concept term</dt>
+                        <dd class="col-sm-9">@_selectedConcept.ConceptTerm</dd>
+                    </dl>
+                    <h3 class="h6 fw-bold">Descriptions</h3>
+                    @if (_isLoadingDescriptions)
+                    {
+                        <p class="text-body-secondary mb-0">
+                            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                            Loading descriptions...
+                        </p>
+                    }
+                    else if (_descriptionError is not null)
+                    {
+                        <div class="alert alert-danger mb-0" role="alert">@_descriptionError</div>
+                    }
+                    else if (_descriptions.Count == 0)
+                    {
+                        <p class="text-body-secondary mb-0">No descriptions found for this concept.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Description</th>
+                                        <th scope="col">Type</th>
+                                        <th scope="col">Description ID</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var description in _descriptions)
+                                    {
+                                        <tr>
+                                            <td>@description.Term</td>
+                                            <td>@description.Type</td>
+                                            <td class="text-nowrap">@description.DescriptionId</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
                 }
             </div>
         </div>

@@ -1,4 +1,6 @@
-﻿using Snowstorm.Snowmed.Csharp.ApiClient;
+﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Snowstorm.Snowmed.Csharp.ApiClient;
 using Snowstorm.Snowmed.Csharp.DemoClient.Blazor.Models;
 
 namespace Snowstorm.Snowmed.Csharp.DemoClient.Blazor.Pages;
@@ -9,6 +11,89 @@ public partial class Home
     private bool _hasSearched;
     private bool _isSearching;
     private string? _errorMessage;
+    private bool _showDetails;
+    private HomeModel.HomeResponseModel? _selectedConcept;
+    private ICollection<ConceptDescriptionResponse> _descriptions = [];
+    private bool _isLoadingDescriptions;
+    private string? _descriptionError;
+    private int _descriptionRequestVersion;
+    private ElementReference _resultsTab;
+    private ElementReference _detailsTab;
+
+    private void ShowResults() => _showDetails = false;
+
+    private void ShowDetails() => _showDetails = true;
+
+    private async Task HandleTabKeyDown(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "ArrowLeft":
+            case "ArrowRight":
+                _showDetails = !_showDetails;
+                break;
+            case "Home":
+                _showDetails = false;
+                break;
+            case "End":
+                _showDetails = true;
+                break;
+            default:
+                return;
+        }
+
+        await (_showDetails ? _detailsTab : _resultsTab).FocusAsync();
+    }
+
+    private async Task SelectConceptAsync(HomeModel.HomeResponseModel concept)
+    {
+        var requestVersion = ++_descriptionRequestVersion;
+        _selectedConcept = concept;
+        _showDetails = true;
+        _descriptions = [];
+        _descriptionError = null;
+        _isLoadingDescriptions = false;
+
+        if (string.IsNullOrWhiteSpace(concept.ConceptId))
+        {
+            Logger.LogWarning("Cannot retrieve descriptions for a concept without an identifier");
+            _descriptionError = "This concept has no identifier, so descriptions cannot be loaded.";
+            return;
+        }
+
+        _isLoadingDescriptions = true;
+        try
+        {
+            var descriptions = await SnowstormApiClient.GetConceptDescriptionsByIdAsync(concept.ConceptId);
+            if (requestVersion == _descriptionRequestVersion)
+            {
+                _descriptions = descriptions;
+            }
+        }
+        catch (ApiException exception)
+        {
+            Logger.LogWarning(exception, "Could not load descriptions for concept {ConceptId}", concept.ConceptId);
+            if (requestVersion == _descriptionRequestVersion)
+            {
+                _descriptionError = "Could not load descriptions. Check that the API and Snowstorm server are running.";
+            }
+        }
+        catch (HttpRequestException exception)
+        {
+            Logger.LogWarning(exception, "Could not reach the API for concept {ConceptId}", concept.ConceptId);
+            if (requestVersion == _descriptionRequestVersion)
+            {
+                _descriptionError = "Could not load descriptions. Check that the API and Snowstorm server are running.";
+            }
+        }
+        finally
+        {
+            if (requestVersion == _descriptionRequestVersion)
+            {
+                _isLoadingDescriptions = false;
+            }
+        }
+    }
 
     private async Task SearchSnomed()
     {
@@ -20,6 +105,12 @@ public partial class Home
 
         _isSearching = true;
         _errorMessage = null;
+        _showDetails = false;
+        _selectedConcept = null;
+        _descriptions = [];
+        _descriptionError = null;
+        _isLoadingDescriptions = false;
+        _descriptionRequestVersion++;
         try
         {
             if (long.TryParse(searchTerm, out _))
