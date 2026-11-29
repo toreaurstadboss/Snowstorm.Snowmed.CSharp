@@ -14,7 +14,9 @@ public partial class Home
     private bool _showDetails;
     private HomeModel.HomeResponseModel? _selectedConcept;
     private ICollection<ConceptDescriptionResponse> _descriptions = [];
+    private ICollection<ConceptResponse> _descendants = []; 
     private bool _isLoadingDescriptions;
+    private bool _isLoadingDescendants;
     private string? _descriptionError;
     private int _descriptionRequestVersion;
     private ElementReference _resultsTab;
@@ -53,6 +55,7 @@ public partial class Home
         _descriptions = [];
         _descriptionError = null;
         _isLoadingDescriptions = false;
+        _isLoadingDescendants = false;
 
         if (string.IsNullOrWhiteSpace(concept.ConceptId))
         {
@@ -75,7 +78,7 @@ public partial class Home
             Logger.LogWarning(exception, "Could not load descriptions for concept {ConceptId}", concept.ConceptId);
             if (requestVersion == _descriptionRequestVersion)
             {
-                _descriptionError = "Could not load descriptions. Check that the API and Snowstorm server are running.";
+                _descriptionError = "Could not load descriptions. Check that the Minimal API and Snowstorm server are running.";
             }
         }
         catch (HttpRequestException exception)
@@ -83,7 +86,7 @@ public partial class Home
             Logger.LogWarning(exception, "Could not reach the API for concept {ConceptId}", concept.ConceptId);
             if (requestVersion == _descriptionRequestVersion)
             {
-                _descriptionError = "Could not load descriptions. Check that the API and Snowstorm server are running.";
+                _descriptionError = "Could not load descriptions. Check that the Minimal API and Snowstorm server are running.";
             }
         }
         finally
@@ -93,6 +96,19 @@ public partial class Home
                 _isLoadingDescriptions = false;
             }
         }
+
+        _isLoadingDescendants = true;
+
+        try
+        {
+            _descendants = await SnowstormApiClient.GetConceptDescendantsByIdAsync(concept.ConceptId);
+
+        }
+        finally
+        {
+            _isLoadingDescendants = false;
+        }
+
     }
 
     private async Task SearchSnomed()
