@@ -41,6 +41,38 @@ The API uses the Snomed Ct server running `http://localhost:8080` for Snowstorm 
 branch by default. These settings are in
 `Client\Snowstorm.Snowmed.Csharp.Client\appsettings.json`.
 
+### Running the Blazor demo
+
+The browser calls the consumer API, which in turn calls Snowstorm on port 8080.
+The generated consumer API client does not call Snowstorm directly.
+
+Start the consumer API with the HTTPS profile and then start the demo:
+
+```powershell
+dotnet run --project Client\Snowstorm.Snowmed.Csharp.Client --launch-profile https
+```
+
+In another terminal:
+
+```powershell
+dotnet run --project Client\Snowstorm.Snowmed.Csharp.DemoClient.Blazor --launch-profile https
+```
+
+Trust the ASP.NET Core development
+certificate with `dotnet dev-certs https --trust` if needed. The demo reads its
+consumer API URL from
+[`client-settings.json`](./Client/Snowstorm.Snowmed.Csharp.DemoClient.Blazor/wwwroot/client-settings.json).
+Set `Api:BaseUrl` to an absolute HTTP(S) URL ending in `/`. This file is public;
+do not put secrets in it.
+
+In development, the API permits browser requests from `http://localhost:5263`
+and `https://localhost:7028`. For other deployments, configure
+`Cors:AllowedOrigins` on the API with the exact browser origins, for example
+using environment variables `Cors__AllowedOrigins__0` and
+`Cors__AllowedOrigins__1`. No origins are allowed by default outside development.
+CORS is enforced at the consumer API; server-to-server requests to Snowstorm do
+not require CORS.
+
 ### Search concepts by name
 
 ```http

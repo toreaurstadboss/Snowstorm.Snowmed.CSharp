@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.StaticAssets.Infrastructure;
 using System.Text.Json;
 
 namespace Snowstorm.Snowmed.Csharp.Client;
@@ -93,7 +92,7 @@ internal static class ConceptEndpointsImplementation
         )
     {
         var descendants = await snowstormClient.FindConceptDescendantsAsync(branch, conceptId, stated, offset, limit, acceptLanguage, token);
-        return descendants.Items.Select(MapConcept).ToArray();
+        return descendants.Items.Select(MapConcept).OrderBy(c => c.Name).ToArray();
     }
 
     internal static async Task<IReadOnlyList<ConceptResponse>> SearchConceptAncestorsAsync(
@@ -106,7 +105,7 @@ internal static class ConceptEndpointsImplementation
       )
     {
         var descendants = await snowstormClient.FindConceptAncestorsAsync(branch, conceptId, form, acceptLanguage, token);
-        return descendants.Select(MapConcept).ToArray();
+        return descendants.Select(MapConcept).OrderBy(c => c.Name).ToArray();
     }
 
     internal static async Task<IReadOnlyList<ConceptDescriptionResponse>> SearchConceptDescriptionsAsync(
@@ -145,6 +144,7 @@ internal static class ConceptEndpointsImplementation
 
         return searchResult.Items
             .Select(MapConcept)
+            .OrderBy(c => c.Name)
             .ToArray();
     }
 

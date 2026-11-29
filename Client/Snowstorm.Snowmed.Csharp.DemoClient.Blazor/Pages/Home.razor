@@ -1,7 +1,86 @@
 ﻿@page "/"
+@using BlazorBootstrap
+@using Snowstorm.Snowmed.Csharp.DemoClient.Blazor.Models
+
+@inject SnowstormApiClient SnowstormApiClient
 
 <PageTitle>Home</PageTitle>
 
 <h1>Hello, world!</h1>
 
-Welcome to your new app.
+
+<EditForm Model="@Model" OnSubmit="SearchSnomed">
+    <InputText @bind-Value="Model.SearchKey" title="Type at least3 characters (Snomed concept id or term)"></InputText>
+
+    <Button Color="ButtonColor.Success" Outline="true" Type="ButtonType.Submit">Search</Button>
+</EditForm>
+
+
+<div>
+
+    <h3>Search results</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Concept ID</th>
+                <th>Concept Term</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var result in Model.SearchResults)
+            {
+                <tr>
+                    <td>@result.ConceptId</td>
+                    <td>@result.ConceptTerm</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+
+</div>
+
+@code {
+
+    [SupplyParameterFromForm]
+    private HomeModel Model { get; set; }
+
+    private string? SearchResult { get; set; }
+
+    protected override void OnInitialized() => Model ??= new();
+
+    private async Task SearchSnomed()
+    {
+        string searchTerm = Model.SearchKey.Trim();
+
+        bool isNumericSearch = long.TryParse(searchTerm, out _);
+
+        if (isNumericSearch)
+        {
+            var concept = await SnowstormApiClient.GetConceptByIdAsync(Model.SearchKey);
+
+            Model.SearchResults.Clear();
+            Model.SearchResults.Add(new HomeModel.HomeResponseModel
+            {
+                ConceptId = concept.ConceptId,
+                ConceptTerm = concept.Name
+            });
+        }
+        else
+        {
+            var concepts = await SnowstormApiClient.SearchConceptsAsync(Model.SearchKey);
+            Model.SearchResults.Clear();
+
+            foreach (var concept in concepts)
+            {
+                Model.SearchResults.Add(new HomeModel.HomeResponseModel
+                {
+                    ConceptId = concept.ConceptId,
+                    ConceptTerm = concept.Name
+                });
+            }
+        }
+
+
+    }
+}

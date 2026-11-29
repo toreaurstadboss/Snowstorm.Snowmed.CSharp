@@ -11,6 +11,13 @@ namespace Snowstorm.Snowmed.Csharp.Client
             builder.Services.AddAuthorization();
             builder.Services.AddScoped<IEndpointUtil, EndpointUtil>();
 
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+                ?? (builder.Environment.IsDevelopment()
+                    ? ["http://localhost:5263", "https://localhost:7028"]
+                    : []);
+            builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+                policy.WithOrigins(allowedOrigins).WithMethods("GET").AllowAnyHeader()));
+
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
             builder.Services.AddEndpointsApiExplorer();
@@ -45,6 +52,8 @@ namespace Snowstorm.Snowmed.Csharp.Client
             }
 
             app.UseHttpsRedirection();
+
+            app.UseCors();
 
             app.UseAuthorization();
 
