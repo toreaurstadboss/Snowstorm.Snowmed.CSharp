@@ -55,7 +55,7 @@ public sealed class ConceptEndpointsTests
     public async Task GetConceptById_ReturnsMatchingNameAndIdentifier()
     {
         var concept = await _apiClient.GetConceptByIdAsync("73211009");
-        concept.Should().BeEquivalentTo(new ConceptResponse("Diabetes mellitus", "73211009"));
+        concept.Should().BeEquivalentTo(new ConceptResponse("73211009", "Diabetes mellitus"));
     }
 
     [Test]
